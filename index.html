@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINO</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+  --accent:#70e1ff;
+  --glass:rgba(12,20,42,.82);
+  --text:#f5f8ff;
+  --muted:#b7c3db;
+  --border:rgba(255,255,255,.22);
+  --font:Arial,sans-serif;
+  --radius:22px;
+  --button-radius:12px;
+  --clock-size:18px;
+  --avatar-bg:rgba(255,255,255,.08);
+  --avatar-border:1px solid var(--border);
+  --avatar-radius:16px;
+}
+body{
+  margin:0;
+  min-height:100vh;
+  padding:16px 14px 26px;
+  font-family:var(--font);
+  color:var(--text);
+  background:#080d1c;
+  transition:.3s;
+}
+body.light{
+  --glass:rgba(255,255,255,.94);
+  --text:#131c2e;
+  --muted:#4c5973;
+  --border:rgba(19,28,46,.18);
+  background:#e9eff8;
+}
+body.dark-high-contrast{
+  --glass:rgba(8,13,26,.94);
+  --text:#ffffff;
+  --muted:#d0daf0;
+  --border:rgba(255,255,255,.28);
+}
+.ambient{
+  position:fixed;inset:0;z-index:-2;
+  background:linear-gradient(120deg,#07172f,#26134a,#073d45,#07172f);
+  background-size:400% 400%;animation:flow 8s ease infinite;
+}
+body.bg-moving2 .ambient{background:linear-gradient(120deg,#ff0080,#7928ca,#00c6ff,#ff0080);background-size:400% 400%;animation:flow 7s ease infinite}
+body.bg-moving3 .ambient{background:radial-gradient(circle at 20% 20%,#4937a5,transparent 45%),radial-gradient(circle at 80% 80%,#007d83,transparent 45%),#10152e;animation:pulse 4.5s infinite alternate}
+body.bg-moving4 .ambient{background:repeating-linear-gradient(135deg,#10152e 0 35px,#273e70 35px 70px);background-size:200% 200%;animation:diagonal 9s linear infinite}
+body.bg-moving5 .ambient{background:linear-gradient(120deg,#022c22,#087f5b,#123c69,#022c22);background-size:500% 500%;animation:flow 10s ease infinite}
+body.bg-still1 .ambient{background:linear-gradient(135deg,#111827,#334155)}
+body.bg-still2 .ambient{background:linear-gradient(135deg,#172554,#312e81)}
+body.bg-still3 .ambient{background:linear-gradient(135deg,#3b0764,#701a75)}
+body.bg-still4 .ambient{background:linear-gradient(135deg,#042f2e,#134e4a)}
+body.bg-still5 .ambient{background:linear-gradient(135deg,#292524,#57534e)}
+body.bg-plain .ambient{background:#0b0f19}
+body.light.bg-plain .ambient{background:#f3f5f9}
+body.bg-bw .ambient{background:linear-gradient(135deg,#09090b,#3f3f46,#d4d4d8)}
+body.bg-custom .ambient{background:var(--custom-bg)}
+body.bg-gradient .ambient{background:linear-gradient(135deg,var(--gradient-a),var(--gradient-b))}
+body.bg-rose-aurora .ambient{background:linear-gradient(130deg,#3b183d,#a64d79,#f0a6a6,#51345d);background-size:300% 300%;animation:flow 10s ease infinite}
+body.bg-bowen .ambient{background:linear-gradient(135deg,#172554,#256d85,#5b8c85,#172554);background-size:300% 300%;animation:flow 10s ease infinite}
+body.bg-eclipse .ambient{background:radial-gradient(circle at 50% 35%,#5b3a91,#17132e 48%,#080b18)}
+body.bg-christmas .ambient{background:linear-gradient(135deg,#063b2b,#8e1828,#0b4932,#651a2b);background-size:300% 300%;animation:flow 10s ease infinite}
+#backgroundMedia{
+  position:fixed;inset:0;width:100%;height:100%;
+  object-fit:cover;z-index:-1;display:none;pointer-events:none;
+}
+body.has-media .ambient{opacity:.35}
+body.has-media #backgroundMedia{display:block}
+@keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes pulse{to{transform:scale(1.03);filter:brightness(1.18)}}
+@keyframes diagonal{to{background-position:200% 200%}}
+@keyframes float{50%{transform:translateY(-5px)}}
+@keyframes blink{50%{opacity:0}}
+
+.topbar{
+  max-width:440px;
+  margin:0 auto 12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.brand{font-size:20px;font-weight:900;letter-spacing:3px}
+button,input,select,textarea{font:inherit;color:var(--text)}
+button{cursor:pointer}
+.theme-toggle,.secondary,.small-btn{
+  color:var(--text);
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:var(--button-radius);
+  padding:9px 12px;
+  font-size:12px;
+}
+.shell{max-width:440px;margin:auto}
+.glass{
+  background:var(--glass);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));
+  border-radius:var(--radius);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 10px 36px rgba(0,0,0,.28),0 0 18px color-mix(in srgb,var(--accent) 15%,transparent);
+}
+.glass-border{
+  background:var(--glass);
+  border:1px solid rgba(255,255,255,.32);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+}
+.screen{display:none;padding:18px}
+.screen.active{display:block}
+#landing{text-align:center;padding:36px 20px}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--accent);margin-bottom:14px}
+h1{font-size:28px;min-height:36px;margin:6px 0 10px}
+.cursor{display:inline-block;height:26px;border-right:2px solid var(--accent);animation:blink .7s infinite}
+h2,h3{margin:8px 0;color:var(--text)}
+.center{text-align:center}
+.muted,.hint{color:var(--muted)}
+.muted{font-size:12.5px}
+.primary{
+  background:var(--accent);color:#07111e;border:0;border-radius:var(--button-radius);
+  padding:12px 16px;font-weight:800;font-size:14px;
+  box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 32%,transparent);
+}
+.primary:active{transform:scale(.98)}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.wide{width:100%;margin-top:10px}
+.field{margin:12px 0}
+label{display:block;font-size:12px;font-weight:bold;margin-bottom:6px;color:var(--text)}
+input:not([type=color]),select,textarea{
+  width:100%;padding:11px 13px;border-radius:12px;color:var(--text);
+  background:rgba(120,140,170,.14);border:1px solid var(--border);outline:none;font-size:14px;
+}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input[type=color]{width:100%;height:38px;border:0;background:transparent}
+select option{background:#121a2e;color:#f5f8ff}
+body.light select option{background:#ffffff;color:#131c2e}
+.color-row,.utility-actions{display:flex;gap:10px}
+.color-row>.field{flex:1;min-width:0;margin:8px 0}
+
+.preview.glass{padding:14px;margin:12px 0}
+.initials-text{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:68px;height:68px;padding:0 14px;
+  font-size:30px;font-weight:900;letter-spacing:3px;color:var(--accent);
+  margin:6px auto;overflow-wrap:anywhere;
+  background:var(--avatar-bg);
+  border:var(--avatar-border);
+  border-radius:var(--avatar-radius);
+}
+.floating{animation:float 3.5s ease-in-out infinite}
+.dynamic-row{display:flex;gap:8px;margin:8px 0;align-items:center}
+.dynamic-row input,.dynamic-row select{min-width:0;flex:1;padding:9px 11px;font-size:12.5px}
+.remove{background:#a83248;color:#ffffff;border:0;border-radius:10px;padding:9px 11px;font-size:12px}
+.secondary{width:100%}
+.hint{font-size:11.5px;line-height:1.45}
+.error{padding:10px 12px;border-radius:12px;background:#8b2635;color:#ffffff;font-size:12.5px;margin:10px 0}
+.hidden{display:none!important}
+
+.clock-card{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;border:1px solid var(--border);border-radius:14px;font-size:12px;
+  margin-bottom:10px;background:rgba(255,255,255,.04);
+}
+.clock-date{font-size:var(--clock-size);font-weight:bold;line-height:1.15;color:var(--text)}
+.clock-time{font-size:calc(var(--clock-size) * 0.85);font-weight:bold;color:var(--text)}
+
+.profile-header{text-align:center;padding:10px 0 12px}
+.created-at{font-size:11px;color:var(--muted);margin-top:4px}
+.profile-section{border-top:1px solid var(--border);padding:12px 0}
+.profile-section h3{text-align:center;font-size:13px;letter-spacing:1px;margin:0 0 8px}
+.profile-item{
+  display:block;text-align:center;text-decoration:none;color:var(--text);
+  padding:10px 12px;margin:6px 0;border:1px solid var(--border);
+  border-radius:var(--button-radius);background:rgba(255,255,255,.05);
+  overflow-wrap:anywhere;font-size:13px;
+}
+.profile-item:hover{border-color:var(--accent)}
+.utility-actions{margin-top:12px}
+.utility-actions button{font-size:11.5px;padding:10px 8px;flex:1}
+.qr-panel{text-align:center;padding:12px}
+.qr-panel img{width:150px;height:150px;background:#ffffff;padding:6px;border-radius:10px}
+.notice{font-size:12px;text-align:center;padding:8px;color:var(--accent);font-weight:600}
+
+.music-toggle{
+  width:100%;padding:11px 14px;border:1px solid var(--border);
+  border-radius:var(--button-radius);background:rgba(255,255,255,.05);
+  color:var(--text);text-align:left;font-weight:bold;font-size:13px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.music-list{padding-top:8px}
+.music-entry{padding:10px;margin:8px 0;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.04)}
+.music-entry.music-style-compact{padding:8px}
+.music-entry.music-style-card{background:rgba(255,255,255,.08);border-color:color-mix(in srgb,var(--accent) 40%,var(--border))}
+.music-entry iframe{width:100%;height:140px;border:0;border-radius:10px;margin-top:8px}
+
+.editor-tabs{
+  display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px;
+}
+.editor-tab{
+  flex:0 0 auto;border:1px solid var(--border);border-radius:12px;
+  padding:8px 10px;background:rgba(255,255,255,.06);color:var(--text);
+  font-size:11.5px;
+}
+.editor-tab.active{background:var(--accent);color:#07111e;border-color:var(--accent);font-weight:800}
+.editor-panel{display:none}
+.editor-panel.active{display:block}
+
+.option-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.option-card{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 11px;border:1px solid var(--border);border-radius:12px;
+  background:rgba(255,255,255,.05);font-size:12px;margin:6px 0;color:var(--text);
+}
+.option-card input{width:auto!important;margin:0}
+
+.social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.social-grid .profile-item{margin:0}
+.social-horizontal{display:flex;gap:8px;overflow-x:auto;padding:4px}
+.social-horizontal .profile-item{flex:0 0 auto;min-width:125px}
+.social-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.social-icons .profile-item{padding:10px 6px;margin:0;font-size:11.5px}
+.social-small .profile-item{padding:8px;font-size:11.5px}
+.social-large .profile-item{padding:14px;font-size:14px}
+.social-list .profile-item{margin:6px 0}
+
+.section-order-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.section-order-row span{flex:1;font-size:12.5px}
+.section-order-row button{padding:6px 10px;font-size:11.5px}
+
+.theme-card,.font-card,.button-card,.preset-card{
+  border:1px solid var(--border);border-radius:12px;padding:9px;
+  background:rgba(255,255,255,.06);color:var(--text);text-align:center;font-size:12px;
+}
+.theme-card.selected,.font-card.selected,.button-card.selected,.preset-card.selected{
+  border:2px solid var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 28%,transparent);
+}
+.theme-grid,.font-grid,.button-grid,.preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.theme-swatch{height:24px;border-radius:7px;margin-bottom:6px}
+.font-sample{font-size:19px;display:block;margin-bottom:2px}
+.button-sample{display:block;padding:7px;margin-top:6px;background:var(--accent);color:#07111e;font-weight:bold;font-size:11.5px}
+
+.layout-editor{
+  border:1px solid var(--border);border-radius:16px;padding:12px;margin:10px 0;
+  background:rgba(0,0,0,.22);
+}
+.layout-toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.layout-toolbar button{flex:1;min-width:70px;padding:9px}
+.layout-drawer{
+  border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px;
+}
+.layout-social-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.layout-social-preview.list{grid-template-columns:1fr}
+.layout-social-preview .profile-item{margin:0}
+
+.palette{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.palette button{height:28px;border:2px solid var(--border);border-radius:8px}
+
+.live-preview{
+  padding:12px;
+  margin:12px 0;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:rgba(0,0,0,.22);
+}
+.live-preview-title{text-align:center;font-size:11px;letter-spacing:2px;color:var(--accent);margin-bottom:6px;font-weight:bold}
+.live-preview-content{
+  max-height:360px;
+  overflow-y:auto;
+  padding-right:4px;
+}
+
+.social-logo{
+  width:18px;height:18px;display:inline-flex;align-items:center;
+  justify-content:center;vertical-align:middle;margin-right:6px;
+}
+.social-logo svg{width:18px;height:18px;fill:currentColor}
+.social-icons .social-logo{margin-right:0}
+
+@media(max-width:360px){
+  .utility-actions{gap:5px}
+  .utility-actions button{font-size:10.5px;padding:9px 5px}
+  .option-grid,.theme-grid,.font-grid,.button-grid,.preset-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="ambient"></div>
+<video id="backgroundMedia" autoplay muted loop playsinline></video>
+
+<header class="topbar">
+  <div class="brand">MINO</div>
+  <button id="themeToggle" class="theme-toggle">Light Mode</button>
+</header>
+
+<main class="shell">
+
+<section id="landing" class="glass screen active">
+  <div class="eyebrow">YOUR DIGITAL IDENTITY</div>
+  <h1><span id="typewriter"></span><i class="cursor"></i></h1>
+  <p class="muted center">Create a digital profile for MINO.</p>
+  <button id="createStart" class="primary wide">Create</button>
+  <button id="loginStart" class="secondary wide">Login</button>
+</section>
+
+<section id="auth" class="glass screen">
+  <h2 id="authTitle">Create Account</h2>
+  <p class="muted">Use your email and password to access your MINO profile.</p>
+  <div class="field">
+    <label>Email</label>
+    <input id="authEmail" type="email" autocomplete="email" placeholder="Your email">
+  </div>
+  <div class="field">
+    <label>Password</label>
+    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password">
+  </div>
+  <div id="authError" class="error hidden"></div>
+  <button id="authSubmit" class="primary wide">Create Account</button>
+  <button id="authSwitch" class="secondary wide">Already have an account? Login</button>
+  <button id="authCancel" class="secondary wide">Cancel</button>
+</section>
+
+<section id="editor" class="glass screen">
+  <h2 id="editorTitle">Create MINO</h2>
+
+  <div class="editor-tabs">
+    <button class="editor-tab active" data-panel="basicPanel">Profile</button>
+    <button class="editor-tab" data-panel="designPanel">Style</button>
+    <button class="editor-tab" data-panel="socialPanel">Socials</button>
+    <button class="editor-tab" data-panel="contentPanel">Music & Games</button>
+    <button class="editor-tab" data-panel="contactPanel">Contact</button>
+    <button class="editor-tab" data-panel="layoutPanel">Layout</button>
+  </div>
+
+  <div id="basicPanel" class="editor-panel active">
+    <div class="field">
+      <label>Profile Letters (Max 3)</label>
+      <input id="letters" maxlength="3" placeholder="JJ">
+    </div>
+    <div class="field">
+      <label>Full Name</label>
+      <input id="fullName" maxlength="60" placeholder="Your Full Name">
+    </div>
+    <div class="field">
+      <label>Username</label>
+      <input id="username" maxlength="30" placeholder="username">
+    </div>
+    <div class="field">
+      <label>Profile Badge Background</label>
+      <select id="avatarBgMode">
+        <option value="enabled">With Background Color</option>
+        <option value="none">No Background (Letters Only)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Profile Badge Background Color</label>
+      <input id="avatarBgColor" type="color" value="#1d3557">
+    </div>
+    <div class="field">
+      <label>Profile Badge Border</label>
+      <select id="avatarBorderMode">
+        <option value="bordered">With Border</option>
+        <option value="none">No Border</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Profile Badge Shape</label>
+      <select id="avatarShape">
+        <option value="rounded">Rounded</option>
+        <option value="circle">Circle</option>
+        <option value="box">Box</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="designPanel" class="editor-panel">
+    <div class="field">
+      <label>Ready-Made Presets</label>
+      <div id="readyPresets" class="preset-grid"></div>
+    </div>
+
+    <div class="field">
+      <label>Profile Theme</label>
+      <div id="themeChoices" class="theme-grid"></div>
+      <select id="profileTheme" class="hidden">
+        <option value="afterglow">Afterglow</option>
+        <option value="spotlight">Spotlight</option>
+        <option value="orbit">Orbit</option>
+        <option value="rose-aurora">Rose Aurora</option>
+        <option value="bowen">Bowen</option>
+        <option value="eclipse">Eclipse</option>
+        <option value="christmas">Christmas Lights</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Profile Container Background</label>
+      <select id="profileCardBgMode">
+        <option value="enabled">With Background</option>
+        <option value="none">No Background</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Profile Shape / Angle</label>
+      <select id="profileCardShape">
+        <option value="rounded">Rounded</option>
+        <option value="circle">Circle / Pill</option>
+        <option value="box">Box</option>
+        <option value="angled">Angled</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Background Type</label>
+      <select id="backgroundType">
+        <option value="preset">Animated / Still / Plain / B&amp;W Preset</option>
+        <option value="color">Solid Color</option>
+        <option value="gradient">Gradient</option>
+      </select>
+    </div>
+
+    <div class="field" id="presetBackgroundField">
+      <label>Background Preset</label>
+      <select id="background">
+        <optgroup label="Moving Backgrounds">
+          <option value="moving1">Moving 1 - Ocean Wave</option>
+          <option value="moving2">Moving 2 - Neon Drift</option>
+          <option value="moving3">Moving 3 - Glow Pulse</option>
+          <option value="moving4">Moving 4 - Diagonal Slide</option>
+          <option value="moving5">Moving 5 - Emerald Flow</option>
+        </optgroup>
+        <optgroup label="Still Backgrounds">
+          <option value="still1">Still 1</option>
+          <option value="still2">Still 2</option>
+          <option value="still3">Still 3</option>
+          <option value="still4">Still 4</option>
+          <option value="still5">Still 5</option>
+        </optgroup>
+        <optgroup label="Plain &amp; Black and White">
+          <option value="plain">Plain</option>
+          <option value="bw">Black and White</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="color-row">
+      <div class="field">
+        <label>Background Color</label>
+        <input id="bgColor" type="color" value="#101b36">
+      </div>
+      <div class="field">
+        <label>Accent Color</label>
+        <input id="accentColor" type="color" value="#70e1ff">
+      </div>
+    </div>
+
+    <div class="color-row">
+      <div class="field">
+        <label>Gradient Color 1</label>
+        <input id="gradientA" type="color" value="#172554">
+      </div>
+      <div class="field">
+        <label>Gradient Color 2</label>
+        <input id="gradientB" type="color" value="#701a75">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Color Palette</label>
+      <div id="colorPalette" class="palette"></div>
+    </div>
+
+    <div class="field">
+      <label>Font Style (Applies Across Profile)</label>
+      <div id="fontChoices" class="font-grid"></div>
+      <select id="fontStyle" class="hidden">
+        <option value="Arial,sans-serif">Modern - Arial</option>
+        <option value="Verdana,sans-serif">Clean - Verdana</option>
+        <option value="Georgia,serif">Classic - Georgia</option>
+        <option value="'Trebuchet MS',sans-serif">Soft - Trebuchet</option>
+        <option value="'Courier New',monospace">Mono - Courier</option>
+        <option value="Impact,sans-serif">Display - Impact</option>
+        <option value="'Palatino Linotype',serif">Elegant - Palatino</option>
+        <option value="Tahoma,sans-serif">Simple - Tahoma</option>
+        <option value="'Times New Roman',serif">Serif - Times</option>
+        <option value="'Lucida Console',monospace">Code - Lucida</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Text Tone</label>
+      <select id="textTone">
+        <option value="auto">Auto</option>
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="normal">Normal</option>
+        <option value="soft">Soft</option>
+        <option value="bold">Bold</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Button &amp; Shape Style</label>
+      <div id="buttonChoices" class="button-grid"></div>
+      <select id="buttonStyle" class="hidden">
+        <option value="rounded">Rounded</option>
+        <option value="pill">Pill</option>
+        <option value="box">Box</option>
+        <option value="glass">Glass</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Clock Size</label>
+      <select id="clockSize">
+        <option value="small">Small</option>
+        <option value="normal">Normal</option>
+        <option value="large">Large</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Music Player Design</label>
+      <select id="musicDesign">
+        <option value="classic">Classic</option>
+        <option value="compact">Compact</option>
+        <option value="card">Card Highlight</option>
+      </select>
+    </div>
+
+    <button id="openLayoutEditor" class="secondary wide" type="button">Open Layout Editor</button>
+  </div>
+
+  <div id="socialPanel" class="editor-panel">
+    <div class="field">
+      <label>Social Media (Maximum 8)</label>
+      <div id="socialRows"></div>
+      <button id="addSocial" class="secondary">+ Add Social</button>
+    </div>
+    <div class="field">
+      <label>Social Display Style</label>
+      <select id="socialLayout">
+        <option value="grid">Grid</option>
+        <option value="horizontal">Horizontal Scroll</option>
+        <option value="list">List</option>
+        <option value="icons">Icon-Style Compact Grid</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Button Size</label>
+      <select id="socialSize">
+        <option value="small">Small</option>
+        <option value="normal">Normal</option>
+        <option value="large">Large</option>
+        <option value="full">Full</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Social Label Display</label>
+      <select id="socialLabel">
+        <option value="both">Platform + Username</option>
+        <option value="platform">Platform Only</option>
+        <option value="username">Username Only</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Social Buttons Layout</label>
+      <select id="socialButtons">
+        <option value="grid">2 Columns</option>
+        <option value="list">List</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Logo &amp; Text Option</label>
+      <select id="socialIconMode">
+        <option value="logo-text">Logo + Text</option>
+        <option value="logo">Logo Only</option>
+        <option value="text">Text Only</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="contentPanel" class="editor-panel">
+    <div class="field">
+      <label>Music (Max 5)</label>
+      <div id="musicRows"></div>
+      <button id="addMusic" class="secondary">+ Add Music</button>
+      <p class="hint">Spotify, Apple Music, YouTube Music, YouTube, SoundCloud, and Deezer links.</p>
+    </div>
+    <div class="field">
+      <label>Games (Max 5)</label>
+      <div id="gameRows"></div>
+      <button id="addGame" class="secondary">+ Add Game</button>
+    </div>
+  </div>
+
+  <div id="contactPanel" class="editor-panel">
+    <p class="hint">Contact details are hidden by default. Turn on public visibility only if you want them displayed on your profile.</p>
+    <div class="field">
+      <label>Email Address (Optional)</label>
+      <input id="contactEmail" type="email" placeholder="your@email.com">
+    </div>
+    <label class="option-card"><input id="showEmail" type="checkbox"> Show email on public profile</label>
+    <div class="field">
+      <label>Phone Number (Optional)</label>
+      <input id="contactPhone" type="tel" placeholder="+63">
+    </div>
+    <label class="option-card"><input id="showPhone" type="checkbox"> Show phone number on public profile</label>
+  </div>
+
+  <div id="layoutPanel" class="editor-panel">
+    <div class="field">
+      <label>Section Order</label>
+      <p class="hint">Use the arrows to arrange the order of sections on your profile.</p>
+      <div id="sectionOrder"></div>
+    </div>
+    <div class="option-grid">
+      <label class="option-card"><input id="showMusic" type="checkbox" checked> Show Music</label>
+      <label class="option-card"><input id="showSocial" type="checkbox" checked> Show Socials</label>
+      <label class="option-card"><input id="showGames" type="checkbox" checked> Show Games</label>
+      <label class="option-card"><input id="showContact" type="checkbox" checked> Show Contact</label>
+      <label class="option-card"><input id="showClock" type="checkbox" checked> Show Clock</label>
+      <label class="option-card"><input id="showUtilities" type="checkbox" checked> QR &amp; Share</label>
+    </div>
+  </div>
+
+  <div id="layoutEditorPanel" class="layout-editor hidden">
+    <h3>Layout Editor</h3>
+    <div class="layout-toolbar">
+      <button id="layoutUndo" class="secondary" type="button">Undo</button>
+      <button id="layoutPreview" class="secondary" type="button">Preview</button>
+      <button id="layoutSave" class="primary" type="button">Save</button>
+    </div>
+    <div class="layout-drawer">
+      <h3>Socials</h3>
+      <div class="field">
+        <label>Size</label>
+        <select id="layoutSocialSize">
+          <option value="full">Full</option>
+          <option value="small">Small</option>
+          <option value="normal">Normal</option>
+          <option value="large">Large</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Buttons</label>
+        <select id="layoutSocialButtons">
+          <option value="grid">2 Columns</option>
+          <option value="list">List</option>
+        </select>
+      </div>
+      <div id="layoutSocialPreview" class="layout-social-preview"></div>
+      <button id="closeLayoutEditor" class="secondary wide" type="button">Close Layout Editor</button>
+    </div>
+  </div>
+
+  <div class="preview glass">
+    <div id="previewLetters" class="initials-text">JJ</div>
+    <h2 id="previewName">Your Name</h2>
+    <p id="previewUsername" class="muted">@username</p>
+  </div>
+
+  <div class="live-preview">
+    <div class="live-preview-title">FULL LIVE PROFILE PREVIEW</div>
+    <div id="livePreviewContent" class="live-preview-content"></div>
+  </div>
+
+  <div id="formError" class="error hidden"></div>
+  <button id="saveProfile" class="primary wide">Save Profile Online</button>
+  <button id="cancelEdit" class="secondary wide">Cancel</button>
+</section>
+
+<section id="enter" class="glass screen center">
+  <div id="enterLetters" class="initials-text floating">JJ</div>
+  <h2 id="enterName">Your Name</h2>
+  <p id="enterUsername" class="muted">@username</p>
+  <button id="enterButton" class="primary wide">Enter</button>
+</section>
+
+<section id="profile" class="glass screen">
+  <div id="profileClock" class="clock-card">
+    <div>
+      <div id="clockDate" class="clock-date">00</div>
+      <div id="clockMonth" class="muted">MONTH</div>
+      <div id="clockYear" class="muted">2026</div>
+    </div>
+    <div id="clockTime" class="clock-time">00:00</div>
+  </div>
+
+  <div class="profile-header">
+    <div id="profileLetters" class="initials-text floating">JJ</div>
+    <h2 id="profileName">Your Name</h2>
+    <p id="profileUsername" class="muted">@username</p>
+    <p id="createdAt" class="created-at"></p>
+    <div id="profileUtilities" class="utility-actions">
+      <button id="qrButton" class="secondary">QR Code</button>
+      <button id="shareButton" class="secondary">Share Link</button>
+    </div>
+    <div id="qrPanel" class="qr-panel hidden">
+      <img id="qrImage" alt="Profile QR Code">
+      <p id="qrLink" class="hint"></p>
+    </div>
+  </div>
+
+  <div id="profileSections"></div>
+  <div id="notice" class="notice hidden"></div>
+  <button id="editButton" class="primary wide">Edit Profile</button>
+  <p id="cooldownInfo" class="notice"></p>
+</section>
+
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyA7lCUIqqIIggB2_26TGXnDn4evO1igXak",
+  authDomain:"jj-card-51127.firebaseapp.com",
+  projectId:"jj-card-51127",
+  storageBucket:"jj-card-51127.firebasestorage.app",
+  messagingSenderId:"345802223300",
+  appId:"1:345802223300:web:c02b328ccd55bda4e32391",
+  measurementId:"G-N8LMFHW8DY"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const $=id=>document.getElementById(id);
+const COOLDOWN=72*60*60*1000;
+const MAX_SOCIALS=8;
+
+let user=null;
+let data=null;
+let editing=false;
+let authMode="register";
+let cardId=new URLSearchParams(location.search).get("card");
+let isPublicView=Boolean(cardId);
+let sectionOrder=["music","socials","games","contact"];
+let layoutSnapshot=null;
+let noticeTimer=null;
+
+const SOCIALS=[
+  "Facebook","Instagram","TikTok","YouTube","X / Twitter","Threads",
+  "Snapchat","Telegram","Discord","Pinterest","LinkedIn","Twitch",
+  "Reddit","Spotify","GitHub","Website","Another"
+];
+
+const GAMES=[
+  "Mobile Legends","Valorant","Roblox","Call of Duty","Genshin Impact",
+  "PUBG","Minecraft","Another"
+];
+
+const READY_PRESETS=[
+  {
+    name:"Clean Minimal",
+    profileTheme:"afterglow",
+    backgroundType:"preset",
+    background:"moving1",
+    accentColor:"#70e1ff",
+    fontStyle:"Arial,sans-serif",
+    buttonStyle:"rounded",
+    clockSize:"normal",
+    musicDesign:"classic"
+  },
+  {
+    name:"Glass Spotlight",
+    profileTheme:"spotlight",
+    backgroundType:"preset",
+    background:"still1",
+    accentColor:"#fbbf24",
+    fontStyle:"Verdana,sans-serif",
+    buttonStyle:"glass",
+    clockSize:"large",
+    musicDesign:"card"
+  },
+  {
+    name:"Monochrome Pro",
+    profileTheme:"orbit",
+    backgroundType:"preset",
+    background:"bw",
+    accentColor:"#f8fafc",
+    fontStyle:"Georgia,serif",
+    buttonStyle:"box",
+    clockSize:"normal",
+    musicDesign:"compact"
+  },
+  {
+    name:"Rose Aurora",
+    profileTheme:"rose-aurora",
+    backgroundType:"preset",
+    background:"moving2",
+    accentColor:"#ffb5c8",
+    fontStyle:"'Trebuchet MS',sans-serif",
+    buttonStyle:"pill",
+    clockSize:"normal",
+    musicDesign:"card"
+  }
+];
+
+const THEMES=[
+  {id:"afterglow",name:"Afterglow",swatch:"linear-gradient(120deg,#07172f,#26134a,#073d45)",accent:"#70e1ff"},
+  {id:"spotlight",name:"Spotlight",swatch:"linear-gradient(120deg,#111827,#334155)",accent:"#fbbf24"},
+  {id:"orbit",name:"Orbit",swatch:"linear-gradient(120deg,#172554,#312e81)",accent:"#a78bfa"},
+  {id:"rose-aurora",name:"Rose Aurora",swatch:"linear-gradient(120deg,#3b183d,#a64d79,#f0a6a6)",accent:"#ffb5c8"},
+  {id:"bowen",name:"Bowen",swatch:"linear-gradient(120deg,#172554,#256d85,#5b8c85)",accent:"#8be0d0"},
+  {id:"eclipse",name:"Eclipse",swatch:"radial-gradient(circle,#5b3a91,#17132e)",accent:"#c4a7ff"},
+  {id:"christmas",name:"Christmas Lights",swatch:"linear-gradient(120deg,#063b2b,#8e1828,#0b4932)",accent:"#f2c66d"}
+];
+
+const FONTS=[
+  {name:"Modern",value:"Arial,sans-serif"},
+  {name:"Clean",value:"Verdana,sans-serif"},
+  {name:"Classic",value:"Georgia,serif"},
+  {name:"Soft",value:"'Trebuchet MS',sans-serif"},
+  {name:"Mono",value:"'Courier New',monospace"},
+  {name:"Display",value:"Impact,sans-serif"},
+  {name:"Elegant",value:"'Palatino Linotype',serif"},
+  {name:"Simple",value:"Tahoma,sans-serif"},
+  {name:"Times",value:"'Times New Roman',serif"},
+  {name:"Code",value:"'Lucida Console',monospace"}
+];
+
+const COLORS=[
+  "#70e1ff","#8b5cf6","#ec4899","#f97316","#facc15","#22c55e",
+  "#14b8a6","#3b82f6","#ef4444","#f8fafc","#94a3b8","#111827",
+  "#ffb5c8","#c4a7ff","#8be0d0","#f2c66d","#e879f9","#38bdf8"
+];
+
+function defaults(){
+  return {
+    avatarBgMode:"enabled",
+    avatarBgColor:"#1d3557",
+    avatarBorderMode:"bordered",
+    avatarShape:"rounded",
+    profileCardBgMode:"enabled",
+    profileCardShape:"rounded",
+    profileTheme:"afterglow",
+    backgroundType:"preset",
+    background:"moving1",
+    bgColor:"#101b36",
+    accentColor:"#70e1ff",
+    gradientA:"#172554",
+    gradientB:"#701a75",
+    fontStyle:"Arial,sans-serif",
+    textTone:"normal",
+    buttonStyle:"rounded",
+    clockSize:"normal",
+    musicDesign:"classic",
+    socialLayout:"grid",
+    socialButtons:"grid",
+    socialSize:"normal",
+    socialLabel:"both",
+    socialIconMode:"logo-text",
+    contactEmail:"",
+    contactPhone:"",
+    showEmail:false,
+    showPhone:false,
+    showMusic:true,
+    showSocial:true,
+    showGames:true,
+    showContact:true,
+    showClock:true,
+    showUtilities:true,
+    music:[],
+    socials:[],
+    games:[],
+    sectionOrder:["music","socials","games","contact"]
+  };
+}
+
+function normalizeRows(value){
+  if(Array.isArray(value)){
+    return value.map(item=>{
+      if(item&&typeof item==="object"){
+        return {
+          platform:item.platform||"Another",
+          custom:item.custom||"",
+          value:String(item.value??"")
+        };
+      }
+      return {platform:"Another",custom:"",value:String(item??"")};
+    });
+  }
+  if(value&&typeof value==="object"){
+    return Object.entries(value).map(([key,item])=>{
+      if(item&&typeof item==="object"){
+        return {
+          platform:item.platform||key||"Another",
+          custom:item.custom||"",
+          value:String(item.value??"")
+        };
+      }
+      return {platform:key||"Another",custom:"",value:String(item)};
+    });
+  }
+  return [];
+}
+
+function normalizeList(value){
+  if(Array.isArray(value))return value;
+  if(value&&typeof value==="object")return Object.values(value);
+  return [];
+}
+
+function normalizeCardData(raw,id){
+  const saved=raw&&typeof raw==="object"?raw:{};
+  return {
+    ...defaults(),
+    ...saved,
+    music:normalizeList(saved.music),
+    socials:normalizeRows(saved.socials).slice(0,MAX_SOCIALS),
+    games:normalizeRows(saved.games),
+    sectionOrder:Array.isArray(saved.sectionOrder)
+      ?saved.sectionOrder
+      :[...defaults().sectionOrder],
+    id:id||saved.id
+  };
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function escapeHtml(s=""){
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function safeUrl(value){
+  try{
+    const url=new URL(value);
+    return ["http:","https:"].includes(url.protocol)?url.href:"";
+  }catch(e){return "";}
+}
+
+function isBlockedLink(value){
+  const lower=String(value||"").toLowerCase();
+  const blockedWords=["xxx","porn","nsfw","adult","onlyfans","xvideos","xnxx","redtube"];
+  return blockedWords.some(w=>lower.includes(w));
+}
+
+function showNotice(text){
+  const notice=$("notice");
+  if(!notice)return;
+  notice.textContent=text;
+  notice.classList.remove("hidden");
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>notice.classList.add("hidden"),3000);
+}
+
+function showError(id,text){
+  $(id).textContent=text;
+  $(id).classList.remove("hidden");
+}
+
+function applyAccent(color){
+  document.documentElement.style.setProperty("--accent",color||"#70e1ff");
+}
+
+function setBackground(name){
+  const body=document.body;
+  const ambient=document.querySelector(".ambient");
+  const video=$("backgroundMedia");
+
+  body.classList.remove(
+    "bg-moving1","bg-moving2","bg-moving3","bg-moving4","bg-moving5",
+    "bg-still1","bg-still2","bg-still3","bg-still4","bg-still5",
+    "bg-plain","bg-bw",
+    "bg-custom","bg-gradient","bg-rose-aurora","bg-bowen",
+    "bg-eclipse","bg-christmas","has-media"
+  );
+
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  video.style.display="none";
+  ambient.style.backgroundImage="";
+  ambient.style.backgroundSize="";
+  ambient.style.backgroundPosition="";
+
+  const type=data?.backgroundType||"preset";
+
+  if(type==="color"){
+    body.classList.add("bg-custom");
+    document.documentElement.style.setProperty("--custom-bg",data?.bgColor||"#101b36");
+  }else if(type==="gradient"){
+    body.classList.add("bg-gradient");
+    document.documentElement.style.setProperty("--gradient-a",data?.gradientA||"#172554");
+    document.documentElement.style.setProperty("--gradient-b",data?.gradientB||"#701a75");
+  }else{
+    const preset=name||"moving1";
+    if(["plain","bw"].includes(preset)){
+      body.classList.add("bg-"+preset);
+    }else if(["rose-aurora","bowen","eclipse","christmas"].includes(data?.profileTheme)&&preset==="moving1"){
+      body.classList.add("bg-"+data.profileTheme);
+    }else{
+      body.classList.add("bg-"+preset);
+    }
+  }
+}
+
+function applyDesign(){
+  if(!data)return;
+  const d={...defaults(),...data};
+  const isLight=document.body.classList.contains("light");
+
+  document.body.classList.toggle("dark-high-contrast",!isLight);
+  applyAccent(d.accentColor);
+  document.documentElement.style.setProperty("--custom-bg",d.bgColor);
+  document.documentElement.style.setProperty("--gradient-a",d.gradientA);
+  document.documentElement.style.setProperty("--gradient-b",d.gradientB);
+  document.documentElement.style.setProperty("--font",d.fontStyle||"Arial,sans-serif");
+
+  document.documentElement.style.setProperty(
+    "--avatar-bg",
+    d.avatarBgMode==="none"?"transparent":(d.avatarBgColor||"#1d3557")
+  );
+  document.documentElement.style.setProperty(
+    "--avatar-border",
+    d.avatarBorderMode==="none"?"none":"2px solid var(--accent)"
+  );
+  document.documentElement.style.setProperty(
+    "--avatar-radius",
+    d.avatarShape==="circle"?"999px":
+    d.avatarShape==="box"?"4px":"16px"
+  );
+
+  const clockMap={small:"14px",normal:"18px",large:"24px"};
+  document.documentElement.style.setProperty("--clock-size",clockMap[d.clockSize]||"18px");
+
+  const tone=d.textTone||"normal";
+  if(tone==="dark"){
+    document.documentElement.style.setProperty("--text","#131c2e");
+    document.documentElement.style.setProperty("--muted","#3f4d68");
+  }else if(tone==="light"){
+    document.documentElement.style.setProperty("--text","#ffffff");
+    document.documentElement.style.setProperty("--muted","#dbe4f6");
+  }else{
+    document.documentElement.style.setProperty("--text",isLight?"#131c2e":"#ffffff");
+    document.documentElement.style.setProperty("--muted",isLight?"#4c5973":"#c9d4ea");
+  }
+
+  document.body.style.fontWeight=tone==="bold"?"700":"400";
+
+  const cardShape=d.profileCardShape||"rounded";
+  document.documentElement.style.setProperty(
+    "--radius",
+    cardShape==="circle"?"40px":
+    cardShape==="box"?"4px":
+    cardShape==="angled"?"10px 28px 10px 28px":
+    d.profileTheme==="spotlight"?"12px":
+    d.profileTheme==="orbit"?"28px":"22px"
+  );
+
+  const noCardBg=d.profileCardBgMode==="none";
+  document.querySelectorAll(".glass").forEach(el=>{
+    el.classList.toggle("glass-border",d.buttonStyle==="glass");
+    if(noCardBg){
+      el.style.background="transparent";
+      el.style.backdropFilter="none";
+      el.style.webkitBackdropFilter="none";
+      el.style.boxShadow="none";
+    }else{
+      el.style.background="";
+      el.style.backdropFilter="";
+      el.style.webkitBackdropFilter="";
+      el.style.boxShadow="";
+    }
+  });
+
+  document.documentElement.style.setProperty(
+    "--button-radius",
+    d.buttonStyle==="pill"?"999px":
+    d.buttonStyle==="box"?"5px":"12px"
+  );
+
+  setBackground(d.background);
+}
+
+function readEditorData(){
+  return {
+    ...defaults(),
+    ...(data||{}),
+    letters:$("letters").value.trim().toUpperCase(),
+    fullName:$("fullName").value.trim(),
+    username:$("username").value.trim().replace(/^@/,""),
+    avatarBgMode:$("avatarBgMode").value,
+    avatarBgColor:$("avatarBgColor").value,
+    avatarBorderMode:$("avatarBorderMode").value,
+    avatarShape:$("avatarShape").value,
+    profileCardBgMode:$("profileCardBgMode").value,
+    profileCardShape:$("profileCardShape").value,
+    profileTheme:$("profileTheme").value,
+    backgroundType:$("backgroundType").value,
+    background:$("background").value,
+    bgColor:$("bgColor").value,
+    accentColor:$("accentColor").value,
+    gradientA:$("gradientA").value,
+    gradientB:$("gradientB").value,
+    fontStyle:$("fontStyle").value,
+    textTone:$("textTone").value,
+    buttonStyle:$("buttonStyle").value,
+    clockSize:$("clockSize").value,
+    musicDesign:$("musicDesign").value,
+    socialLayout:$("socialLayout").value,
+    socialButtons:$("socialButtons").value,
+    socialSize:$("socialSize").value,
+    socialLabel:$("socialLabel").value,
+    socialIconMode:$("socialIconMode").value,
+    contactEmail:$("contactEmail").value.trim(),
+    contactPhone:$("contactPhone").value.trim(),
+    showEmail:$("showEmail").checked,
+    showPhone:$("showPhone").checked,
+    showMusic:$("showMusic").checked,
+    showSocial:$("showSocial").checked,
+    showGames:$("showGames").checked,
+    showContact:$("showContact").checked,
+    showClock:$("showClock").checked,
+    showUtilities:$("showUtilities").checked,
+    music:collectMusic(),
+    socials:collectRows("socialRows"),
+    games:collectRows("gameRows"),
+    sectionOrder:[...sectionOrder]
+  };
+}
+
+function updatePreview(){
+  $("previewLetters").textContent=$("letters").value.trim().toUpperCase()||"JJ";
+  $("previewName").textContent=$("fullName").value||"Your Name";
+  $("previewUsername").textContent="@"+($("username").value||"username");
+
+  const previous=data;
+  data=readEditorData();
+  applyDesign();
+  renderLivePreview();
+  data=previous;
+}
+
+function renderLivePreview(){
+  const d=readEditorData();
+  const preview=$("livePreviewContent");
+  const oldData=data;
+  data=d;
+
+  const now=new Date();
+  let html="";
+
+  if(d.showClock!==false){
+    html+='<div class="clock-card">';
+    html+='<div><div class="clock-date">'+escapeHtml(String(now.getDate()))+'</div>';
+    html+='<div class="muted">'+escapeHtml(now.toLocaleString("en-US",{month:"short"}).toUpperCase()+' '+now.getFullYear())+'</div></div>';
+    html+='<div class="clock-time">'+escapeHtml(now.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"}))+'</div>';
+    html+='</div>';
+  }
+
+  html+='<div class="profile-header">';
+  html+='<div class="initials-text">'+escapeHtml(d.letters||"JJ")+'</div>';
+  html+='<h2>'+escapeHtml(d.fullName||"Your Name")+'</h2>';
+  html+='<p class="muted">@'+escapeHtml(d.username||"username")+'</p>';
+  if(d.showUtilities!==false){
+    html+='<div class="utility-actions"><button type="button" class="secondary">QR Code</button><button type="button" class="secondary">Share Link</button></div>';
+  }
+  html+='</div>';
+
+  const sections={
+    music:"",
+    socials:d.showSocial?renderSocials():"",
+    games:"",
+    contact:""
+  };
+
+  if(d.showMusic&&d.music.length){
+    let m='<div class="profile-section"><h3>Music</h3>';
+    d.music.slice(0,5).forEach((url,index)=>{
+      m+='<div class="profile-item">Music '+(index+1)+': '+escapeHtml(url)+'</div>';
+    });
+    sections.music=m+'</div>';
+  }
+
+  if(d.showGames&&d.games.length){
+    sections.games='<div class="profile-section"><h3>Games</h3>';
+    d.games.slice(0,5).forEach(item=>{
+      const label=item.platform==="Another"?(item.custom||"Game"):item.platform;
+      sections.games+='<div class="profile-item">'+escapeHtml(label)+' - '+escapeHtml(item.value)+'</div>';
+    });
+    sections.games+='</div>';
+  }
+
+  if(d.showContact){
+    let contact="";
+    if(d.showEmail&&d.contactEmail)contact+='<div class="profile-item">Email</div>';
+    if(d.showPhone&&d.contactPhone)contact+='<div class="profile-item">Call</div>';
+    if(contact)sections.contact='<div class="profile-section"><h3>Contact</h3>'+contact+'</div>';
+  }
+
+  html+=d.sectionOrder.map(key=>sections[key]||"").join("");
+
+  preview.innerHTML=html;
+  data=oldData;
+}
+
+[
+  "letters","fullName","username","avatarBgMode","avatarBgColor","avatarBorderMode","avatarShape",
+  "profileCardBgMode","profileCardShape",
+  "background","backgroundType",
+  "bgColor","accentColor","gradientA","gradientB",
+  "profileTheme","fontStyle","textTone","buttonStyle","clockSize","musicDesign",
+  "socialLayout","socialSize","socialButtons","socialLabel","socialIconMode",
+  "contactEmail","contactPhone",
+  "showEmail","showPhone","showMusic",
+  "showSocial","showGames","showContact","showClock","showUtilities"
+].forEach(id=>{
+  $(id).addEventListener("input",()=>{
+    updatePreview();
+    if(id==="backgroundType")updateBackgroundFields();
+  });
+  $(id).addEventListener("change",()=>{
+    updatePreview();
+    if(id==="backgroundType")updateBackgroundFields();
+    if(id==="profileTheme")renderThemeChoices();
+    if(id==="fontStyle")renderFontChoices();
+    if(id==="buttonStyle")renderButtonChoices();
+  });
+});
+
+$("themeToggle").onclick=()=>{
+  document.body.classList.toggle("light");
+  $("themeToggle").textContent=
+    document.body.classList.contains("light")?"Dark Mode":"Light Mode";
+  if(data)applyDesign();
+  else updatePreview();
+};
+
+function updateBackgroundFields(){
+  const type=$("backgroundType").value;
+  $("presetBackgroundField").classList.toggle("hidden",type!=="preset");
+}
+
+function renderReadyPresets(){
+  $("readyPresets").innerHTML="";
+  READY_PRESETS.forEach(p=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="preset-card";
+    button.innerHTML='<strong>'+escapeHtml(p.name)+'</strong>';
+    button.onclick=()=>{
+      $("profileTheme").value=p.profileTheme;
+      $("backgroundType").value=p.backgroundType;
+      $("background").value=p.background;
+      $("accentColor").value=p.accentColor;
+      $("fontStyle").value=p.fontStyle;
+      $("buttonStyle").value=p.buttonStyle;
+      $("clockSize").value=p.clockSize;
+      $("musicDesign").value=p.musicDesign;
+      updateBackgroundFields();
+      renderThemeChoices();
+      renderFontChoices();
+      renderButtonChoices();
+      updatePreview();
+      showNotice("Applied preset: "+p.name);
+    };
+    $("readyPresets").append(button);
+  });
+}
+
+function renderThemeChoices(){
+  const selected=$("profileTheme").value;
+  $("themeChoices").innerHTML="";
+  THEMES.forEach(theme=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="theme-card"+(selected===theme.id?" selected":"");
+    button.innerHTML=
+      '<div class="theme-swatch" style="background:'+theme.swatch+'"></div>'+
+      '<strong>'+escapeHtml(theme.name)+'</strong>';
+    button.onclick=()=>{
+      $("profileTheme").value=theme.id;
+      $("accentColor").value=theme.accent;
+      updatePreview();
+      renderThemeChoices();
+    };
+    $("themeChoices").append(button);
+  });
+}
+
+function renderFontChoices(){
+  const selected=$("fontStyle").value;
+  $("fontChoices").innerHTML="";
+  FONTS.forEach(font=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="font-card"+(selected===font.value?" selected":"");
+    button.innerHTML=
+      '<span class="font-sample" style="font-family:'+font.value+'">Aa</span>'+
+      '<span>'+escapeHtml(font.name)+'</span>';
+    button.onclick=()=>{
+      $("fontStyle").value=font.value;
+      updatePreview();
+      renderFontChoices();
+    };
+    $("fontChoices").append(button);
+  });
+}
+
+function renderButtonChoices(){
+  const selected=$("buttonStyle").value;
+  $("buttonChoices").innerHTML="";
+  [
+    {id:"rounded",name:"Rounded"},
+    {id:"pill",name:"Pill"},
+    {id:"box",name:"Box"},
+    {id:"glass",name:"Glass"}
+  ].forEach(style=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="button-card"+(selected===style.id?" selected":"");
+    button.innerHTML=
+      '<strong>'+style.name+'</strong>'+
+      '<span class="button-sample" style="border-radius:'+
+      (style.id==="pill"?"999px":style.id==="box"?"4px":"12px")+
+      '">Preview</span>';
+    button.onclick=()=>{
+      $("buttonStyle").value=style.id;
+      updatePreview();
+      renderButtonChoices();
+    };
+    $("buttonChoices").append(button);
+  });
+}
+
+function renderColorPalette(){
+  $("colorPalette").innerHTML="";
+  COLORS.forEach(color=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.style.background=color;
+    button.title=color;
+    button.onclick=()=>{
+      $("accentColor").value=color;
+      updatePreview();
+    };
+    $("colorPalette").append(button);
+  });
+}
+
+/* AUTHENTICATION */
+function openAuth(mode){
+  authMode=mode;
+  $("authTitle").textContent=mode==="register"?"Create Account":"Login";
+  $("authSubmit").textContent=mode==="register"?"Create Account":"Login";
+  $("authSwitch").textContent=mode==="register"
+    ?"Already have an account? Login"
+    :"Need an account? Create Account";
+  $("authPassword").value="";
+  $("authError").classList.add("hidden");
+  showScreen("auth");
+}
+
+$("createStart").onclick=()=>openAuth("register");
+$("loginStart").onclick=()=>openAuth("login");
+$("authSwitch").onclick=()=>openAuth(authMode==="register"?"login":"register");
+$("authCancel").onclick=()=>showScreen("landing");
+
+$("authSubmit").onclick=async()=>{
+  const email=$("authEmail").value.trim();
+  const password=$("authPassword").value;
+  $("authError").classList.add("hidden");
+
+  if(!email||!password){
+    showError("authError","Enter your email and password.");
+    return;
+  }
+  if(password.length<6){
+    showError("authError","Password must be at least 6 characters.");
+    return;
+  }
+
+  $("authSubmit").disabled=true;
+  try{
+    if(authMode==="register"){
+      await createUserWithEmailAndPassword(auth,email,password);
+    }else{
+      await signInWithEmailAndPassword(auth,email,password);
+    }
+  }catch(error){
+    console.error("MINO Authentication Error:",error);
+    showError("authError",friendlyAuthError(error.code)+" ("+(error.code||"unknown-error")+")");
+  }finally{
+    $("authSubmit").disabled=false;
+  }
+};
+
+function friendlyAuthError(code){
+  const messages={
+    "auth/email-already-in-use":"This email already has an account. Please login.",
+    "auth/invalid-email":"Please enter a valid email address.",
+    "auth/weak-password":"Choose a stronger password with at least 6 characters.",
+    "auth/invalid-credential":"Incorrect email or password.",
+    "auth/user-not-found":"No account found. Please create an account.",
+    "auth/wrong-password":"Incorrect email or password.",
+    "auth/network-request-failed":"Network error. Check your internet connection.",
+    "auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase.",
+    "auth/too-many-requests":"Too many attempts. Please try again later.",
+    "auth/unauthorized-domain":"This website domain is not authorized in Firebase.",
+    "auth/invalid-api-key":"The Firebase API key is invalid. Check your Firebase configuration.",
+    "auth/app-not-authorized":"This app is not authorized to use Firebase Authentication."
+  };
+  return messages[code]||"Could not complete sign-in. Please try again.";
+}
+
+/* EDITOR TABS */
+document.querySelectorAll(".editor-tab").forEach(tab=>{
+  tab.onclick=()=>{
+    document.querySelectorAll(".editor-tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".editor-panel").forEach(x=>x.classList.remove("active"));
+    tab.classList.add("active");
+    $(tab.dataset.panel).classList.add("active");
+  };
+});
+
+function selectEditorTab(panel){
+  document.querySelectorAll(".editor-tab").forEach(x=>{
+    x.classList.toggle("active",x.dataset.panel===panel);
+  });
+  document.querySelectorAll(".editor-panel").forEach(x=>{
+    x.classList.toggle("active",x.id===panel);
+  });
+}
+
+/* DYNAMIC ROWS */
+function addRow(container,kind,existing={}){
+  const wrap=document.createElement("div");
+  wrap.className="dynamic-row";
+
+  const select=document.createElement("select");
+  const options=kind==="social"?SOCIALS:GAMES;
+  options.forEach(v=>select.add(new Option(v,v)));
+  select.dataset.role="platform";
+  select.value=existing.platform||options[0];
+
+  const custom=document.createElement("input");
+  custom.placeholder=kind==="social"?"Search or type app/logo name":"Custom game name";
+  custom.dataset.role="custom";
+  custom.value=existing.custom||"";
+  custom.classList.toggle("hidden",select.value!=="Another");
+  select.onchange=()=>{
+    custom.classList.toggle("hidden",select.value!=="Another");
+    updatePreview();
+  };
+
+  const input=document.createElement("input");
+  input.placeholder=kind==="social"?"Profile URL or username":"Game ID or username";
+  input.dataset.role="value";
+  input.value=existing.value||"";
+  input.addEventListener("input",updatePreview);
+
+  custom.addEventListener("input",updatePreview);
+
+  const remove=document.createElement("button");
+  remove.className="remove";
+  remove.textContent="X";
+  remove.type="button";
+  remove.onclick=()=>{
+    wrap.remove();
+    updatePreview();
+    renderLayoutSocialPreview();
+  };
+
+  wrap.append(select,custom,input,remove);
+  $(container).append(wrap);
+}
+
+function addMusicRow(existing=""){
+  if($("musicRows").children.length>=5){
+    showNotice("Maximum of 5 music links.");
+    return;
+  }
+  const wrap=document.createElement("div");
+  wrap.className="dynamic-row";
+  const input=document.createElement("input");
+  input.type="url";
+  input.placeholder="Paste music URL";
+  input.dataset.role="music";
+  input.value=existing;
+  input.addEventListener("input",updatePreview);
+  const remove=document.createElement("button");
+  remove.className="remove";
+  remove.textContent="X";
+  remove.type="button";
+  remove.onclick=()=>{
+    wrap.remove();
+    updatePreview();
+  };
+  wrap.append(input,remove);
+  $("musicRows").append(wrap);
+}
+
+$("addMusic").onclick=()=>addMusicRow();
+
+$("addSocial").onclick=()=>{
+  if($("socialRows").children.length>=MAX_SOCIALS){
+    showNotice("Maximum of 8 social accounts.");
+    return;
+  }
+  addRow("socialRows","social");
+};
+
+$("addGame").onclick=()=>{
+  if($("gameRows").children.length>=5){
+    showNotice("Maximum of 5 games.");
+    return;
+  }
+  addRow("gameRows","game");
+};
+
+function collectRows(container){
+  return [...$(container).children].map(row=>({
+    platform:row.querySelector('[data-role="platform"]').value,
+    custom:row.querySelector('[data-role="custom"]').value.trim(),
+    value:row.querySelector('[data-role="value"]').value.trim()
+  })).filter(x=>x.value);
+}
+
+function collectMusic(){
+  return [...$("musicRows").querySelectorAll('[data-role="music"]')]
+    .map(x=>x.value.trim()).filter(Boolean);
+}
+
+function validMusic(url){
+  try{
+    const host=new URL(url).hostname.toLowerCase();
+    return [
+      "spotify.com","music.apple.com","music.youtube.com",
+      "youtube.com","youtu.be","soundcloud.com","deezer.com"
+    ].some(d=>host===d||host.endsWith("."+d));
+  }catch(e){return false;}
+}
+
+function validSocial(item){
+  if(isBlockedLink(item.value)||isBlockedLink(item.custom))return false;
+  if(/^https?:\/\//i.test(item.value))return Boolean(safeUrl(item.value));
+  return item.value.length<=100;
+}
+
+/* SECTION ORDER EDITOR */
+function renderSectionOrder(){
+  const names={music:"Music",socials:"Social Media",games:"Games",contact:"Contact"};
+  $("sectionOrder").innerHTML="";
+  sectionOrder.forEach((key,index)=>{
+    const row=document.createElement("div");
+    row.className="section-order-row";
+    const label=document.createElement("span");
+    label.textContent=(index+1)+". "+names[key];
+    const up=document.createElement("button");
+    up.className="small-btn";
+    up.textContent="Up";
+    up.type="button";
+    up.disabled=index===0;
+    const down=document.createElement("button");
+    down.className="small-btn";
+    down.textContent="Down";
+    down.type="button";
+    down.disabled=index===sectionOrder.length-1;
+
+    up.onclick=()=>{
+      [sectionOrder[index-1],sectionOrder[index]]=
+      [sectionOrder[index],sectionOrder[index-1]];
+      renderSectionOrder();
+      updatePreview();
+    };
+    down.onclick=()=>{
+      [sectionOrder[index+1],sectionOrder[index]]=
+      [sectionOrder[index],sectionOrder[index+1]];
+      renderSectionOrder();
+      updatePreview();
+    };
+    row.append(label,up,down);
+    $("sectionOrder").append(row);
+  });
+}
+
+/* LAYOUT EDITOR */
+function getLayoutValues(){
+  return {
+    socialSize:$("layoutSocialSize").value,
+    socialButtons:$("layoutSocialButtons").value
+  };
+}
+
+function setLayoutValues(values){
+  $("layoutSocialSize").value=values.socialSize||"full";
+  $("layoutSocialButtons").value=values.socialButtons||"grid";
+  $("socialSize").value=values.socialSize||"full";
+  $("socialButtons").value=values.socialButtons||"grid";
+  renderLayoutSocialPreview();
+  updatePreview();
+}
+
+function renderLayoutSocialPreview(){
+  const rows=collectRows("socialRows");
+  const container=$("layoutSocialPreview");
+  container.innerHTML="";
+  container.className="layout-social-preview"+
+    ($("layoutSocialButtons").value==="list"?" list":"");
+
+  rows.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="profile-item";
+    div.textContent=item.platform==="Another"?(item.custom||"Link"):item.platform;
+    container.append(div);
+  });
+}
+
+$("openLayoutEditor").onclick=()=>{
+  layoutSnapshot=getLayoutValues();
+  $("layoutSocialSize").value=$("socialSize").value;
+  $("layoutSocialButtons").value=$("socialButtons").value;
+  $("layoutEditorPanel").classList.remove("hidden");
+  renderLayoutSocialPreview();
+  $("layoutEditorPanel").scrollIntoView({behavior:"smooth",block:"start"});
+};
+
+$("layoutSocialSize").onchange=renderLayoutSocialPreview;
+$("layoutSocialButtons").onchange=()=>{
+  $("layoutSocialPreview").classList.toggle("list",$("layoutSocialButtons").value==="list");
+  renderLayoutSocialPreview();
+};
+
+$("layoutUndo").onclick=()=>{
+  if(layoutSnapshot)setLayoutValues(layoutSnapshot);
+};
+
+$("layoutPreview").onclick=()=>{
+  $("socialSize").value=$("layoutSocialSize").value;
+  $("socialButtons").value=$("layoutSocialButtons").value;
+  updatePreview();
+  showNotice("Layout preview updated.");
+  renderLayoutSocialPreview();
+};
+
+$("layoutSave").onclick=()=>{
+  $("socialSize").value=$("layoutSocialSize").value;
+  $("socialButtons").value=$("layoutSocialButtons").value;
+  $("layoutEditorPanel").classList.add("hidden");
+  updatePreview();
+  showNotice("Layout settings updated. Save your profile to publish.");
+};
+
+$("closeLayoutEditor").onclick=()=>{
+  $("layoutEditorPanel").classList.add("hidden");
+};
+
+/* EDITOR */
+function resetEditor(){
+  const d=defaults();
+  $("letters").value="";
+  $("fullName").value="";
+  $("username").value="";
+  $("avatarBgMode").value=d.avatarBgMode;
+  $("avatarBgColor").value=d.avatarBgColor;
+  $("avatarBorderMode").value=d.avatarBorderMode;
+  $("avatarShape").value=d.avatarShape;
+  $("profileCardBgMode").value=d.profileCardBgMode;
+  $("profileCardShape").value=d.profileCardShape;
+  $("background").value=d.background;
+  $("backgroundType").value=d.backgroundType;
+  $("bgColor").value=d.bgColor;
+  $("accentColor").value=d.accentColor;
+  $("gradientA").value=d.gradientA;
+  $("gradientB").value=d.gradientB;
+  $("profileTheme").value=d.profileTheme;
+  $("fontStyle").value=d.fontStyle;
+  $("textTone").value=d.textTone;
+  $("buttonStyle").value=d.buttonStyle;
+  $("clockSize").value=d.clockSize;
+  $("musicDesign").value=d.musicDesign;
+  $("socialLayout").value=d.socialLayout;
+  $("socialSize").value=d.socialSize;
+  $("socialButtons").value=d.socialButtons;
+  $("socialLabel").value=d.socialLabel;
+  $("socialIconMode").value=d.socialIconMode;
+
+  $("contactEmail").value="";
+  $("contactPhone").value="";
+
+  [
+    "showEmail","showPhone"
+  ].forEach(id=>$(id).checked=false);
+
+  [
+    "showMusic","showSocial","showGames","showContact","showClock","showUtilities"
+  ].forEach(id=>$(id).checked=true);
+
+  $("musicRows").innerHTML="";
+  $("socialRows").innerHTML="";
+  $("gameRows").innerHTML="";
+
+  sectionOrder=[...d.sectionOrder];
+  renderSectionOrder();
+  $("formError").classList.add("hidden");
+  $("layoutEditorPanel").classList.add("hidden");
+
+  updateBackgroundFields();
+  renderReadyPresets();
+  renderThemeChoices();
+  renderFontChoices();
+  renderButtonChoices();
+  updatePreview();
+  selectEditorTab("basicPanel");
+}
+
+function fillEditor(){
+  const d=normalizeCardData(data,data?.id);
+  $("letters").value=d.letters||"";
+  $("fullName").value=d.fullName||"";
+  $("username").value=d.username||"";
+  $("avatarBgMode").value=d.avatarBgMode||"enabled";
+  $("avatarBgColor").value=d.avatarBgColor||"#1d3557";
+  $("avatarBorderMode").value=d.avatarBorderMode||"bordered";
+  $("avatarShape").value=d.avatarShape||"rounded";
+  $("profileCardBgMode").value=d.profileCardBgMode||"enabled";
+  $("profileCardShape").value=d.profileCardShape||"rounded";
+
+  $("background").value=d.background||"moving1";
+  $("backgroundType").value=d.backgroundType||"preset";
+  $("bgColor").value=d.bgColor||"#101b36";
+  $("accentColor").value=d.accentColor||"#70e1ff";
+  $("gradientA").value=d.gradientA||"#172554";
+  $("gradientB").value=d.gradientB||"#701a75";
+
+  $("profileTheme").value=d.profileTheme||"afterglow";
+  $("fontStyle").value=d.fontStyle||"Arial,sans-serif";
+  $("textTone").value=d.textTone||"normal";
+  $("buttonStyle").value=d.buttonStyle||"rounded";
+  $("clockSize").value=d.clockSize||"normal";
+  $("musicDesign").value=d.musicDesign||"classic";
+
+  $("socialLayout").value=d.socialLayout||"grid";
+  $("socialSize").value=d.socialSize||"normal";
+  $("socialButtons").value=d.socialButtons||"grid";
+  $("socialLabel").value=d.socialLabel||"both";
+  $("socialIconMode").value=d.socialIconMode||"logo-text";
+
+  $("contactEmail").value=d.contactEmail||"";
+  $("contactPhone").value=d.contactPhone||"";
+
+  [
+    "showEmail","showPhone",
+    "showMusic","showSocial","showGames","showContact","showClock","showUtilities"
+  ].forEach(id=>$(id).checked=d[id]!==false);
+
+  $("musicRows").innerHTML="";
+  $("socialRows").innerHTML="";
+  $("gameRows").innerHTML="";
+
+  d.music.slice(0,5).forEach(addMusicRow);
+  d.socials.slice(0,MAX_SOCIALS).forEach(x=>addRow("socialRows","social",x));
+  d.games.slice(0,5).forEach(x=>addRow("gameRows","game",x));
+
+  sectionOrder=d.sectionOrder.filter(x=>["music","socials","games","contact"].includes(x));
+  ["music","socials","games","contact"].forEach(x=>{
+    if(!sectionOrder.includes(x))sectionOrder.push(x);
+  });
+
+  renderSectionOrder();
+  updateBackgroundFields();
+  renderReadyPresets();
+  renderThemeChoices();
+  renderFontChoices();
+  renderButtonChoices();
+  updatePreview();
+  selectEditorTab("basicPanel");
+}
+
+function openCreateEditor(){
+  editing=false;
+  resetEditor();
+  $("editorTitle").textContent="Create MINO";
+  showScreen("editor");
+}
+
+function openEditForm(){
+  editing=true;
+  $("editorTitle").textContent="Edit MINO";
+  fillEditor();
+  showScreen("editor");
+}
+
+/* SAVE PROFILE */
+$("saveProfile").onclick=async()=>{
+  if(!user){
+    showError("formError","Please login first.");
+    return;
+  }
+
+  const name=$("fullName").value.trim();
+  const username=$("username").value.trim().replace(/^@/,"");
+  const letters=$("letters").value.trim().toUpperCase();
+  const music=collectMusic();
+  const socials=collectRows("socialRows");
+  const games=collectRows("gameRows");
+
+  let error="";
+
+  if(!name||!username){
+    error="Please enter your full name and username.";
+  }else if(!/^[a-zA-Z]{1,3}$/.test(letters)){
+    error="Enter 1 to 3 letters for your profile.";
+  }else if(music.length>5){
+    error="You can add up to 5 music links.";
+  }else if(music.some(url=>!validMusic(url))){
+    error="Please use supported music platform URLs.";
+  }else if(socials.length>MAX_SOCIALS){
+    error="You can add up to 8 social media accounts.";
+  }else if(socials.some(x=>!validSocial(x))){
+    error="Please enter valid and clean social links or usernames.";
+  }else if(games.length>5){
+    error="You can add up to 5 games.";
+  }
+
+  if(error){
+    showError("formError",error);
+    return;
+  }
+
+  $("formError").classList.add("hidden");
+  $("saveProfile").disabled=true;
+
+  const now=new Date().toISOString();
+
+  const payload={
+    ...readEditorData(),
+    ownerUid:user.uid,
+    published:true,
+    fullName:name,
+    username,
+    letters,
+    createdAt:data?.createdAt||now,
+    updatedAt:serverTimestamp()
+  };
+
+  if(editing)payload.lastEditAt=now;
+
+  try{
+    const ref=doc(db,"cards",user.uid);
+    if(editing){
+      await updateDoc(ref,{
+        ...payload,
+        createdAt:data.createdAt,
+        lastEditAt:now
+      });
+    }else{
+      await setDoc(ref,{...payload,lastEditAt:null});
+    }
+
+    const snap=await getDoc(ref);
+    data=normalizeCardData(snap.data(),user.uid);
+    editing=false;
+    renderProfile();
+    showEnter();
+    showNotice("Saved. Visitors see this now.");
+  }catch(error){
+    console.error("MINO Firestore Save Error:",error);
+    showError("formError","Could not save online: "+friendlyFirestoreError(error.code));
+  }finally{
+    $("saveProfile").disabled=false;
+  }
+};
+
+function friendlyFirestoreError(code){
+  const messages={
+    "permission-denied":"Firestore Rules denied access. Check your Firestore Rules.",
+    "unavailable":"Firebase is temporarily unavailable. Check your internet connection.",
+    "unauthenticated":"Your session expired. Please login again.",
+    "not-found":"The profile document could not be found.",
+    "resource-exhausted":"Firebase quota or resource limit reached."
+  };
+  return messages[code]||"Check your Firestore Rules and internet connection. Error: "+(code||"unknown");
+}
+
+$("cancelEdit").onclick=()=>{
+  if(data){
+    renderProfile();
+    showScreen("profile");
+  }else{
+    showScreen("landing");
+  }
+};
+
+/* PROFILE LOADING */
+async function loadOwnerCard(){
+  if(!user)return;
+  try{
+    const ref=doc(db,"cards",user.uid);
+    const snap=await getDoc(ref);
+    if(snap.exists()){
+      data=normalizeCardData(snap.data(),user.uid);
+      renderProfile();
+      showEnter();
+    }else{
+      data=null;
+      openCreateEditor();
+    }
+  }catch(error){
+    console.error("MINO Firestore Loading Error:",error);
+    showScreen("landing");
+    alert(
+      "Unable to load your card.\n\n"+
+      "Error code: "+(error.code||"No error code")+"\n"+
+      "Message: "+(error.message||"No error message")
+    );
+  }
+}
+
+async function loadPublicCard(id){
+  try{
+    const snap=await getDoc(doc(db,"cards",id));
+    if(!snap.exists()||snap.data().published!==true){
+      showScreen("landing");
+      $("landing").querySelector("p").textContent="This MINO profile is unavailable.";
+      $("createStart").classList.add("hidden");
+      $("loginStart").classList.add("hidden");
+      return;
+    }
+    data=normalizeCardData(snap.data(),id);
+    renderProfile();
+    $("editButton").classList.add("hidden");
+    $("cooldownInfo").classList.add("hidden");
+    $("enterButton").classList.add("hidden");
+    showScreen("profile");
+  }catch(error){
+    console.error("MINO Public Profile Error:",error);
+    showScreen("landing");
+    $("landing").querySelector("p").textContent="Unable to load this MINO profile.";
+  }
+}
+
+function showEnter(){
+  if(!data)return;
+  $("enterName").textContent=data.fullName||"";
+  $("enterUsername").textContent="@"+(data.username||"");
+  $("enterLetters").textContent=data.letters||"";
+  showScreen("enter");
+}
+
+$("enterButton").onclick=()=>{
+  renderProfile();
+  showScreen("profile");
+};
+
+/* MUSIC EMBEDS */
+function musicEmbed(url){
+  try{
+    const u=new URL(url);
+    const host=u.hostname.toLowerCase();
+
+    if(host==="youtu.be"||host.endsWith(".youtu.be")){
+      const id=u.pathname.slice(1);
+      return id?"https://www.youtube.com/embed/"+encodeURIComponent(id):null;
+    }
+    if(host==="youtube.com"||host.endsWith(".youtube.com")){
+      const id=u.searchParams.get("v");
+      if(id)return "https://www.youtube.com/embed/"+encodeURIComponent(id);
+      if(u.pathname.startsWith("/embed/"))return url;
+      if(u.pathname.startsWith("/shorts/")){
+        return "https://www.youtube.com/embed/"+encodeURIComponent(u.pathname.split("/")[2]);
+      }
+    }
+    if(host==="open.spotify.com"||host.endsWith(".spotify.com")){
+      const parts=u.pathname.split("/").filter(Boolean);
+      if(parts.length>=2)return "https://open.spotify.com/embed/"+parts[0]+"/"+parts[1];
+    }
+    if(host==="soundcloud.com"||host.endsWith(".soundcloud.com")){
+      return "https://w.soundcloud.com/player/?url="+encodeURIComponent(url)+"&auto_play=false";
+    }
+    if(host==="music.youtube.com"||host.endsWith(".music.youtube.com")){
+      const id=u.searchParams.get("v");
+      if(id)return "https://www.youtube.com/embed/"+encodeURIComponent(id);
+    }
+    if(host==="music.apple.com"||host.endsWith(".music.apple.com")){
+      return url.replace("music.apple.com/","embed.music.apple.com/");
+    }
+    if(host==="deezer.com"||host.endsWith(".deezer.com")){
+      const match=u.pathname.match(/(track|album|playlist)\/(\d+)/);
+      if(match)return "https://widget.deezer.com/widget/dark/"+match[1]+"/"+match[2];
+    }
+  }catch(e){}
+  return null;
+}
+
+/* SOCIAL BRAND ICONS & SEARCH MATCHING */
+function resolveSocialPlatform(item){
+  if(item.platform!=="Another")return item.platform;
+  const query=String(item.custom||"").trim().toLowerCase();
+  if(!query)return "Another";
+  const found=SOCIALS.find(name=>name!=="Another"&&name.toLowerCase().includes(query));
+  if(found)return found;
+  if(query.includes("twitter")||query.includes("x.com"))return "X / Twitter";
+  if(query.includes("fb"))return "Facebook";
+  if(query.includes("ig"))return "Instagram";
+  if(query.includes("yt"))return "YouTube";
+  if(query.includes("tg"))return "Telegram";
+  return "Another";
+}
+
+function socialIcon(platform){
+  const icons={
+    "Facebook":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8z"/></svg>',
+    "Instagram":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>',
+    "TikTok":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 7.1a6.7 6.7 0 0 1-4.1-1.4v9.1a6.1 6.1 0 1 1-5.3-6.1v3.1a3.1 3.1 0 1 0 2.2 3V2h3.1c.2 2.1 1.7 3.8 4.1 4.1z"/></svg>',
+    "YouTube":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg>',
+    "X / Twitter":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.8 2h6.5l4.5 6.8zM17.8 20h1.7L7.2 3.9H5.4z"/></svg>',
+    "Threads":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.4 2 3 5.8 3 11.7c0 6.2 3.4 10.3 9 10.3 4.6 0 7.4-2.4 7.4-6.2 0-2.5-1.4-4.2-3.8-4.8-.5-3-2-4.5-4.7-4.5-1.9 0-3.3.9-4.1 2.4l2 1.1c.5-.9 1.2-1.4 2.2-1.4 1.3 0 2.1.7 2.5 2.1h-.8c-3.7 0-6 1.9-6 4.8 0 2.4 1.7 4 4.1 4 2.5 0 4.2-1.6 4.7-4.4 1.1.5 1.7 1.4 1.7 2.7 0 2.4-1.8 3.8-5.2 3.8-4.2 0-6.6-3.1-6.6-8.1 0-4.8 2.4-7.6 6.6-7.6 2.8 0 4.7 1.2 5.8 3.7l2.1-.9C18.5 3.9 15.8 2 12 2zm-.3 15.3c-1.1 0-1.8-.6-1.8-1.5 0-1.5 1.3-2.4 3.7-2.4h.8c-.2 2.5-1.1 3.9-2.7 3.9z"/></svg>',
+    "Snapchat":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-2.8 0-4.5 2.2-4.5 5.2 0 .9.1 1.7.2 2.4-.4.3-1 .4-1.7.2-.6-.2-1.2-.4-1.6-.1-.3.3-.2.8.2 1.1.6.5 1.5.7 2.3.9-.5 1.5-1.6 2.9-3.3 3.7-.6.3-.8.8-.4 1.2.5.5 1.5.6 2.2.7.4.1.6.4.7.8.1.5.5.7 1 .6 1.3-.3 2.5-.2 3.6.5.8.5 1.5.8 2.3.8s1.5-.3 2.3-.8c1.1-.7 2.3-.8 3.6-.5.5.1.9-.1 1-.6.1-.4.3-.7.7-.8.7-.1 1.7-.2 2.2-.7.4-.4.2-.9-.4-1.2-1.7-.8-2.8-2.2-3.3-3.7.8-.2 1.7-.4 2.3-.9.4-.3.5-.8.2-1.1-.4-.3-1-.1-1.6.1-.7.2-1.3.1-1.7-.2.1-.7.2-1.5.2-2.4C16.5 4.2 14.8 2 12 2z"/></svg>',
+    "Telegram":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 3.2 18.5 20c-.2 1.2-.9 1.5-1.9.9l-5.2-3.8-2.5 2.4c-.3.3-.5.5-1 .5l.4-5.3 9.6-8.7c.4-.4-.1-.6-.6-.2L5.4 13.4.3 11.8c-1.1-.3-1.1-1.1.2-1.6L20.4 2.6c.9-.3 1.7.2 1.4.6z"/></svg>',
+    "Discord":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 5.2A18 18 0 0 0 15.3 4l-.5 1a16 16 0 0 0-5.6 0l-.5-1a18 18 0 0 0-4.4 1.2C1.5 9.3.7 13.3 1.1 17.3a18 18 0 0 0 5.4 2.7l1.2-2a11 11 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.4 0l.5.4a11 11 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.4-2.7c.5-4.7-.8-8.7-3.2-12.1zM8.7 14.7c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>',
+    "Pinterest":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.6 19.3c0-.8 0-1.8.2-2.7l1.3-5.4s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.8 0 1.2.6 1.2 1.4 0 .8-.5 2.1-.8 3.3-.2 1 .5 1.8 1.5 1.8 1.8 0 3.1-2.3 3.1-5 0-2.1-1.4-3.7-4-3.7-2.9 0-4.7 2.1-4.7 4.5 0 .8.2 1.6.7 2.1.2.2.2.3.1.6l-.2.8c-.1.3-.3.4-.6.3-1.3-.5-1.9-1.9-1.9-3.5 0-2.6 2.2-5.8 6.6-5.8 3.5 0 5.8 2.5 5.8 5.2 0 3.6-2 6.3-5 6.3-1 0-2-.6-2.4-1.2l-.7 2.7c-.2.9-.7 1.8-1.1 2.5A10 10 0 1 0 12 2z"/></svg>',
+    "LinkedIn":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 9h4v12H3zm7 0h4v1.7c.6-1.1 1.8-2 3.7-2 3.8 0 4.3 2.5 4.3 5.7V21h-4v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1V21h-4z"/></svg>',
+    "Twitch":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h18v13l-5 5h-4l-3 3H7v-3H2V5zm2 2v14h4v3l3-3h4l3-3V4zm5 3h2v6h-2zm5 0h2v6h-2z"/></svg>',
+    "Reddit":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 0 0-1.9 2.6l-3.4 1.7a3 3 0 1 0-2.1 5.4c-.1.4-.2.8-.2 1.3 0 3.7 3.4 6.7 7.6 6.7s7.6-3 7.6-6.7c0-.5-.1-.9-.2-1.3a3 3 0 1 0-2.1-5.4l-3.4-1.7A2 2 0 0 0 12 2zm0 2a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4zM8.5 12a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm7 0a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zM8.8 14.2c1.8 1.3 4.6 1.3 6.4 0l.9 1c-2.3 1.8-5.9 1.8-8.2 0z"/></svg>',
+    "Spotify":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.8.8 0 0 1-1.1.3c-2.9-1.8-6.5-2.2-10.7-1.2a.8.8 0 1 1-.4-1.5c4.6-1.1 8.6-.6 11.9 1.4.4.2.5.7.3 1zm1.2-2.7a1 1 0 0 1-1.3.3c-3.3-2-8.3-2.6-12.1-1.4a1 1 0 1 1-.6-1.8c4.4-1.3 9.9-.7 13.7 1.6.5.3.6.9.3 1.3zm.1-2.8c-4-2.4-10.7-2.6-14.5-1.4a1.2 1.2 0 1 1-.7-2.2c4.4-1.3 11.7-1.1 16.3 1.6a1.2 1.2 0 0 1-1.1 2z"/></svg>',
+    "GitHub":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.6-1.3-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1.8 2.5 3.9 1.8.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.1-3.1-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.2a10.7 10.7 0 0 1 5.6 0c2.1-1.5 3.1-1.2 3.1-1.2.6 1.6.2 2.8.1 3.1.7.8 1.1 1.8 1.1 3.1 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1 .8 2v3c0 .3.2.7.8.6A11.2 11.2 0 0 0 12 .8z"/></svg>',
+    "Website":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 9h-3.1a15 15 0 0 0-1.2-5 8 8 0 0 1 4.3 5zM12 4c.9 1.3 1.5 3.8 1.7 7h-3.4c.2-3.2.8-5.7 1.7-7zM4.1 13h3.1a15 15 0 0 0 1.2 5 8 8 0 0 1-4.3-5zm3.1-2H4.1a8 8 0 0 1 4.3-5 15 15 0 0 0-1.2 5zm4.8 9c-.9-1.3-1.5-3.8-1.7-7h3.4c-.2 3.2-.8 5.7-1.7 7zm2.6-2a15 15 0 0 0 1.2-5h3.1a8 8 0 0 1-4.3 5z"/></svg>'
+  };
+  return icons[platform]||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z"/></svg>';
+}
+
+function socialDisplay(item){
+  const resolved=resolveSocialPlatform(item);
+  const platform=item.platform==="Another"?(item.custom||"Link"):item.platform;
+  const value=item.value||"";
+  const label=data.socialLabel||"both";
+  let text=platform;
+  if(label==="username")text=value;
+  else if(label==="both")text=platform+" - "+(safeUrl(value)?"@"+platform:value);
+  return {platform:resolved,text};
+}
+
+function renderSocials(){
+  const socials=normalizeRows(data.socials).slice(0,MAX_SOCIALS);
+  if(!socials.length)return "";
+
+  const layout=data.socialLayout||"grid";
+  const buttons=data.socialButtons||"grid";
+
+  let cls=layout==="horizontal"?"social-horizontal":
+    layout==="list"?"social-list":
+    layout==="icons"?"social-icons":
+    "social-grid";
+
+  if(buttons==="list"&&layout==="grid")cls="social-list";
+  if(buttons==="grid"&&layout==="list")cls="social-grid";
+
+  cls+=" social-"+(data.socialSize||"normal");
+
+  let html='<div class="profile-section"><h3>Social Media</h3><div class="'+cls+'">';
+
+  socials.forEach(item=>{
+    const display=socialDisplay(item);
+    const href=safeUrl(item.value);
+    const mode=data.socialIconMode||"logo-text";
+    const icon='<span class="social-logo">'+socialIcon(display.platform)+'</span>';
+    let content="";
+
+    if(mode==="logo")content=icon;
+    else if(mode==="text")content=escapeHtml(display.text);
+    else content=icon+escapeHtml(display.text);
+
+    if(href){
+      html+='<a class="profile-item" href="'+escapeHtml(href)+
+        '" target="_blank" rel="noopener noreferrer">'+content+'</a>';
+    }else{
+      html+='<div class="profile-item">'+content+'</div>';
+    }
+  });
+
+  html+="</div></div>";
+  return html;
+}
+
+/* PROFILE RENDER */
+function renderProfile(){
+  if(!data)return;
+  data=normalizeCardData(data,data.id);
+  applyDesign();
+
+  $("profileName").textContent=data.fullName||"";
+  $("profileUsername").textContent="@"+(data.username||"");
+  $("createdAt").textContent=data.createdAt
+    ?"Created: "+new Date(data.createdAt).toLocaleString():"";
+  $("profileLetters").textContent=data.letters||"";
+
+  $("profileClock").classList.toggle("hidden",data.showClock===false);
+  $("profileUtilities").classList.toggle("hidden",data.showUtilities===false);
+
+  const sections={music:"",socials:data.showSocial?renderSocials():"",games:"",contact:""};
+  const musicStyleClass=data.musicDesign==="compact"?" music-style-compact":
+    data.musicDesign==="card"?" music-style-card":"";
+
+  if(data.showMusic&&data.music.length){
+    let html='<div class="profile-section"><h3>Music</h3>';
+    html+='<button id="musicToggle" class="music-toggle" aria-expanded="false">';
+    html+='<span>My Music ('+data.music.length+')</span>';
+    html+='<span id="musicArrow">Down</span></button>';
+    html+='<div id="musicList" class="music-list hidden">';
+
+    data.music.slice(0,5).forEach((url,index)=>{
+      html+='<div class="music-entry'+musicStyleClass+'">';
+      html+='<div class="muted">Music '+(index+1)+'</div>';
+      const embed=musicEmbed(url);
+      if(embed){
+        html+='<iframe src="'+escapeHtml(embed)+
+          '" title="Music player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+      }else{
+        html+='<a class="profile-item" href="'+escapeHtml(safeUrl(url))+
+          '" target="_blank" rel="noopener noreferrer">Open Music Link</a>';
+      }
+      html+="</div>";
+    });
+    html+="</div></div>";
+    sections.music=html;
+  }
+
+  if(data.showGames&&data.games.length){
+    let html='<div class="profile-section"><h3>Games</h3>';
+    data.games.slice(0,5).forEach(item=>{
+      const label=item.platform==="Another"?item.custom:item.platform;
+      html+='<div class="profile-item">'+escapeHtml(label||"Game")+
+        '<br>'+escapeHtml(item.value)+
+        '<br><button class="small-btn copy-game" data-copy="'+escapeHtml(item.value)+'">Copy</button></div>';
+    });
+    html+="</div>";
+    sections.games=html;
+  }
+
+  if(data.showContact){
+    let html="";
+    if(data.showEmail&&data.contactEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contactEmail)){
+      html+='<a class="profile-item" href="mailto:'+escapeHtml(data.contactEmail)+'">Email</a>';
+    }
+    if(data.showPhone&&data.contactPhone){
+      html+='<a class="profile-item" href="tel:'+escapeHtml(data.contactPhone.replace(/[^\d+]/g,""))+'">Call</a>';
+    }
+    if(html)sections.contact='<div class="profile-section"><h3>Contact</h3>'+html+'</div>';
+  }
+
+  $("profileSections").innerHTML=data.sectionOrder.map(key=>sections[key]||"").join("");
+
+  const toggle=$("musicToggle");
+  if(toggle){
+    toggle.onclick=()=>{
+      const list=$("musicList");
+      const opening=list.classList.contains("hidden");
+      list.classList.toggle("hidden");
+      toggle.setAttribute("aria-expanded",String(opening));
+      $("musicArrow").textContent=opening?"Up":"Down";
+    };
+  }
+
+  document.querySelectorAll(".copy-game").forEach(btn=>{
+    btn.onclick=()=>copyText(btn.dataset.copy);
+  });
+  updateCooldown();
+}
+
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    showNotice("Copied.");
+  }catch(e){
+    const area=document.createElement("textarea");
+    area.value=text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+    showNotice("Copied.");
+  }
+}
+
+/* EDITING COOLDOWN */
+function getUnlockTime(){
+  if(!data?.lastEditAt)return 0;
+  const time=typeof data.lastEditAt==="string"
+    ?new Date(data.lastEditAt).getTime()
+    :data.lastEditAt.toDate?.().getTime?.()||0;
+  return time+COOLDOWN;
+}
+
+function updateCooldown(){
+  if(isPublicView||!user){
+    $("editButton").classList.add("hidden");
+    $("cooldownInfo").classList.add("hidden");
+    return;
+  }
+  $("editButton").classList.remove("hidden");
+  const unlock=getUnlockTime();
+  const remaining=unlock-Date.now();
+  if(remaining>0){
+    $("editButton").disabled=true;
+    $("cooldownInfo").textContent="Editing unlocks on: "+new Date(unlock).toLocaleString();
+  }else{
+    $("editButton").disabled=false;
+    $("cooldownInfo").textContent="You can edit your profile.";
+  }
+}
+
+$("editButton").onclick=()=>{
+  if(Date.now()<getUnlockTime()){
+    showNotice("Your 72-hour editing cooldown is still active.");
+    return;
+  }
+  openEditForm();
+};
+
+/* QR AND SHARE */
+function getShareLink(){
+  const url=new URL(location.href);
+  url.searchParams.set("card",data.id||cardId||user?.uid);
+  return url.toString();
+}
+
+$("qrButton").onclick=()=>{
+  if(!data)return;
+  $("qrPanel").classList.toggle("hidden");
+  const link=getShareLink();
+  $("qrLink").textContent=link;
+  $("qrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(link);
+};
+
+$("shareButton").onclick=async()=>{
+  if(!data)return;
+  const link=getShareLink();
+  try{
+    if(navigator.share){
+      await navigator.share({
+        title:"MINO - "+data.fullName,
+        text:"Check out my MINO profile!",
+        url:link
+      });
+    }else{
+      await copyText(link);
+    }
+  }catch(e){}
+};
+
+/* CLOCK */
+function clock(){
+  const d=new Date();
+  $("clockDate").textContent=d.getDate();
+  $("clockMonth").textContent=d.toLocaleString("en-US",{month:"short"}).toUpperCase();
+  $("clockYear").textContent=d.getFullYear();
+  $("clockTime").textContent=d.toLocaleTimeString("en-US",{
+    hour:"2-digit",minute:"2-digit",second:"2-digit"
+  });
+}
+setInterval(clock,1000);
+clock();
+
+/* TYPEWRITER */
+const typingText="Welcome to MINO";
+let typeIndex=0;
+let deleting=false;
+
+function typeLoop(){
+  $("typewriter").textContent=typingText.slice(0,typeIndex);
+  if(!deleting){
+    typeIndex++;
+    if(typeIndex>typingText.length){
+      deleting=true;
+      setTimeout(typeLoop,1300);
+      return;
+    }
+  }else{
+    typeIndex--;
+    if(typeIndex<0){
+      typeIndex=0;
+      deleting=false;
+      setTimeout(typeLoop,450);
+      return;
+    }
+  }
+  setTimeout(typeLoop,deleting?55:90);
+}
+typeLoop();
+
+/* INITIAL DESIGN CONTROLS */
+renderReadyPresets();
+renderThemeChoices();
+renderFontChoices();
+renderButtonChoices();
+renderColorPalette();
+
+/* AUTH STATE */
+onAuthStateChanged(auth,async currentUser=>{
+  user=currentUser;
+  if(isPublicView){
+    await loadPublicCard(cardId);
+    return;
+  }
+  if(user){
+    await loadOwnerCard();
+  }else{
+    data=null;
+    showScreen("landing");
+  }
+});
+</script>
+</body>
+</html>
